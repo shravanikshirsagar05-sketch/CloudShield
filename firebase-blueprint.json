@@ -1,0 +1,47 @@
+{
+  "entities": {
+    "SecurityEvent": {
+      "title": "SecurityEvent",
+      "description": "Inspected web request log and SQL injection threat event",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "timestamp": { "type": "string" },
+        "requestQuery": { "type": "string", "maxLength": 1000 },
+        "status": { "type": "string", "enum": ["BLOCKED", "SAFE"] },
+        "threatType": { "type": "string" },
+        "severity": { "type": "string", "enum": ["CRITICAL", "HIGH", "MEDIUM", "LOW", "SAFE"] },
+        "actionTaken": { "type": "string" },
+        "ip": { "type": "string" },
+        "endpoint": { "type": "string" },
+        "executionTimeMs": { "type": "number" },
+        "matchedPattern": { "type": "string" },
+        "createdAt": { "type": "string" }
+      },
+      "required": ["timestamp", "requestQuery", "status", "threatType", "severity", "actionTaken"]
+    },
+    "SystemStats": {
+      "title": "SystemStats",
+      "description": "Aggregated security telemetry and request counters",
+      "type": "object",
+      "properties": {
+        "totalRequests": { "type": "number" },
+        "safeRequests": { "type": "number" },
+        "threatsDetected": { "type": "number" },
+        "blockedRequests": { "type": "number" },
+        "updatedAt": { "type": "string" }
+      },
+      "required": ["totalRequests", "safeRequests", "threatsDetected", "blockedRequests"]
+    }
+  },
+  "firestore": {
+    "/security_events/{eventId}": {
+      "schema": "SecurityEvent",
+      "description": "Security events and detected SQL injection requests"
+    },
+    "/system_stats/{statId}": {
+      "schema": "SystemStats",
+      "description": "Aggregated telemetry counters"
+    }
+  }
+}

@@ -1,0 +1,35 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global Default-deny catch-all
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidSecurityEvent(data) {
+      return data.timestamp is string && data.timestamp.size() <= 64
+        && data.requestQuery is string && data.requestQuery.size() <= 1000
+        && (data.status == 'BLOCKED' || data.status == 'SAFE')
+        && data.threatType is string && data.threatType.size() <= 128
+        && (data.severity == 'CRITICAL' || data.severity == 'HIGH' || data.severity == 'MEDIUM' || data.severity == 'LOW' || data.severity == 'SAFE')
+        && data.actionTaken is string && data.actionTaken.size() <= 256;
+    }
+
+    match /security_events/{eventId} {
+      allow read: if true;
+      allow create: if isValidId(eventId) && isValidSecurityEvent(request.resource.data);
+      allow delete: if resource.data.isDemo == true;
+      allow update: if false;
+    }
+
+    match /system_stats/{statId} {
+      allow read: if true;
+      allow create, update: if isValidId(statId);
+      allow delete: if false;
+    }
+  }
+}
